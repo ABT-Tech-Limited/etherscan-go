@@ -172,14 +172,17 @@ type ContractCreatorTxInfo struct {
 
 type VerifySourceCodeResp StringResp
 
+// GetData returns the GUID for polling CheckVerifyStatus. An empty GUID with
+// nil error means the contract source code is already verified.
 func (r *VerifySourceCodeResp) GetData() (string, error) {
-	result, err := (*StringResp)(r).Parse()
-	if err != nil {
-		return "", err
+	if r == nil {
+		return "", fmt.Errorf("response is nil")
 	}
-
-	if result == ContractCodeAlreadyVerified {
-		return "", nil
+	if r.Status == 0 {
+		if r.Result == ContractCodeAlreadyVerified {
+			return "", nil
+		}
+		return "", fmt.Errorf("status not ok: %s, result: %s", r.Message, r.Result)
 	}
-	return "", fmt.Errorf("unexpected result: %s", result)
+	return r.Result, nil
 }

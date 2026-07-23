@@ -71,3 +71,56 @@ func TestClient_CheckVerifyStatus(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "Pass - Verified", rsp.Result)
 }
+
+func TestVerifySourceCodeResp_GetData(t *testing.T) {
+	tests := []struct {
+		name     string
+		resp     *VerifySourceCodeResp
+		wantGUID string
+		wantErr  bool
+	}{
+		{
+			name: "submission accepted returns guid",
+			resp: &VerifySourceCodeResp{
+				Status:  1,
+				Message: "OK",
+				Result:  "ezla4dvavmgvge43aegtcvaqmzta7cph3xxvduzyviwzspfrzq",
+			},
+			wantGUID: "ezla4dvavmgvge43aegtcvaqmzta7cph3xxvduzyviwzspfrzq",
+		},
+		{
+			name: "already verified is not an error",
+			resp: &VerifySourceCodeResp{
+				Status:  0,
+				Message: "NOTOK",
+				Result:  ContractCodeAlreadyVerified,
+			},
+			wantGUID: "",
+		},
+		{
+			name: "other failure returns error",
+			resp: &VerifySourceCodeResp{
+				Status:  0,
+				Message: "NOTOK",
+				Result:  "Unable to locate ContractCode at 0x0000000000000000000000000000000000000000",
+			},
+			wantErr: true,
+		},
+		{
+			name:    "nil response returns error",
+			resp:    nil,
+			wantErr: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			guid, err := tt.resp.GetData()
+			if tt.wantErr {
+				assert.NotNil(t, err)
+				return
+			}
+			assert.Nil(t, err)
+			assert.Equal(t, tt.wantGUID, guid)
+		})
+	}
+}
