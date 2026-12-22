@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 )
 
 var gasTrackerModuleParams = map[string]string{
@@ -16,8 +17,7 @@ func (c *client) GetGasOracle(ctx context.Context, chainID uint64) (resp *GasOra
 	params["action"] = "gasoracle"
 	params["chainId"] = fmt.Sprintf("%d", chainID)
 
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[GasOracleResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // ----------------------------	REQUEST	------------------------------------

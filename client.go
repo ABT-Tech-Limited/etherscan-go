@@ -96,6 +96,20 @@ func NewWithClient(apiKey string, restyCli *resty.Client) Client {
 	}
 }
 
+// do sends req and decodes the JSON answer into T. resty reports no error when there is nothing to decode
+// (a gateway's HTML error page, 204, an empty body) and leaves the result nil, so do returns the error itself.
+func do[T any](req *resty.Request, method string) (*T, error) {
+	var result *T
+	resp, err := req.SetResult(&result).SetResultError(&result).Execute(method, "")
+	if err != nil {
+		return nil, err
+	}
+	if result == nil {
+		return nil, fmt.Errorf("unexpected response: %s, content type %q", resp.Status(), resp.Header().Get("Content-Type"))
+	}
+	return result, nil
+}
+
 func (c *client) Debug() Client {
 	c.resty.SetDebug(true)
 	return c
