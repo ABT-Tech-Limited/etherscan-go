@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 )
 
 var logModuleParams = map[string]string{
@@ -17,8 +18,7 @@ func (c *client) GetEventLogsByAddress(ctx context.Context, req GetEventLogsByAd
 	for k, v := range StructToMap(req) {
 		params[k] = v
 	}
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[LogResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // GetEventLogsByTopics Returns the events log in a block range, filtered by topics.
@@ -32,8 +32,7 @@ func (c *client) GetEventLogsByTopics(ctx context.Context, req GetEventLogsByTop
 	for k, v := range req.Topics {
 		params[k] = v
 	}
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[LogResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // GetEventLogsByAddressFilterByTopics Returns the event logs from an address, filtered by topics and block range.
@@ -47,8 +46,7 @@ func (c *client) GetEventLogsByAddressFilterByTopics(ctx context.Context, req Ge
 	for k, v := range req.Topics {
 		params[k] = v
 	}
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[LogResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // ----------------------------	REQUEST	------------------------------------

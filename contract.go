@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 )
@@ -19,8 +20,7 @@ func (c *client) GetContractABI(ctx context.Context, req GetContractABIReq) (res
 	for k, v := range StructToMap(req) {
 		params[k] = v
 	}
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[StringResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // GetContractSourceCode Returns the Solidity source code of a verified smart contract.
@@ -30,8 +30,7 @@ func (c *client) GetContractSourceCode(ctx context.Context, req GetContractSourc
 	for k, v := range StructToMap(req) {
 		params[k] = v
 	}
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[ContractSourcecodeResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 
 }
 
@@ -43,8 +42,7 @@ func (c *client) GetContractCreatorTxInfo(ctx context.Context, req GetContractCr
 		params[k] = v
 	}
 	params["contractaddresses"] = strings.Join(req.Addresses, ",")
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[ContractCreatorTxInfoResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // VerifySourceCode Submits a contract source code to an Etherscan-like explorer for verification.
@@ -52,8 +50,7 @@ func (c *client) VerifySourceCode(ctx context.Context, req VerifySourceCodeReq) 
 	params := CopyMap(contractModuleParams)
 	params["action"] = "verifysourcecode"
 	params["chainid"] = strconv.FormatUint(req.ChainID, 10)
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetFormData(StructToMap(req)).SetResultError(&resp).SetResult(&resp).Post("")
-	return
+	return do[VerifySourceCodeResp](c.resty.R().SetContext(ctx).SetQueryParams(params).SetFormData(StructToMap(req)), http.MethodPost)
 }
 
 // CheckVerifyStatus Returns the success or error status of a contract verification request.
@@ -63,8 +60,7 @@ func (c *client) CheckVerifyStatus(ctx context.Context, req CheckVerifyStatusReq
 	for k, v := range StructToMap(req) {
 		params[k] = v
 	}
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[StringResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // ----------------------------	REQUEST	------------------------------------

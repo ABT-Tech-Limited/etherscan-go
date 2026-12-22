@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 )
 
 var accountModuleParams = map[string]string{
@@ -17,8 +18,7 @@ func (c *client) GetNormalTransactionsByAddress(ctx context.Context, req GetNorm
 	for k, v := range StructToMap(req) {
 		params[k] = v
 	}
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[TransactionListResp](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // GetERC20TokenTransferByAddress Retrieves the list of ERC-20 token transfers made by a specified address, with optional filtering by token contract.
@@ -28,8 +28,7 @@ func (c *client) GetERC20TokenTransferByAddress(ctx context.Context, req GetERC2
 	for k, v := range StructToMap(req) {
 		params[k] = v
 	}
-	_, err = c.resty.R().SetContext(ctx).SetQueryParams(params).SetResultError(&resp).SetResult(&resp).Get("")
-	return
+	return do[TokenTransferList](c.resty.R().SetContext(ctx).SetQueryParams(params), http.MethodGet)
 }
 
 // ----------------------------	REQUEST	------------------------------------
